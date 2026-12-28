@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Cell, GameService } from '../services/game';
 import { CommonModule } from '@angular/common';
 import { ShipStatus } from '../models/batteship';
@@ -7,6 +7,7 @@ import { ShipStatus } from '../models/batteship';
   selector: 'app-grid',
   imports: [CommonModule],
   templateUrl: './grid.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './grid.scss',
 })
 export class GridComponent {

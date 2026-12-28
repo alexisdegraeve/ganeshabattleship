@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Ship } from '../models/batteship';
 
@@ -11,6 +11,7 @@ type Cell = 0 | 1;
   selector: 'app-ship-placement',
   imports: [CommonModule],
   templateUrl: './ship-placement.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ship-placement.scss',
 })
 export class ShipPlacementComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { GridComponent } from "../grid/grid";
 import { Cell, GameService } from '../services/game';
 import { Router } from '@angular/router';
@@ -10,6 +10,7 @@ import { Ship, ShipStatus } from '../models/batteship';
   selector: 'app-game',
   imports: [GridComponent, CommonModule],
   templateUrl: './game.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game.scss',
 })
 export class GameComponent {
