@@ -1,9 +1,103 @@
-.game-instructions {
-    margin: 1rem;
-    h1 {
-        color: red;
-    }
-    h2 {
-        color: #fff;
-    }
+﻿.instruction-page {
+  padding: 0.75rem 1rem 2.5rem;
+}
+
+.instruction-card {
+  max-width: 980px;
+  margin: 0.5rem auto 0;
+  padding: 1.5rem;
+  background: rgba(3, 32, 52, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  color: #fff;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.74rem;
+  color: rgba(255,255,255,0.68);
+  margin-bottom: 0.35rem;
+}
+.instruction-title {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  margin: 0;
+  font-weight: 700;
+  color: #fff;
+}
+.instruction-lead {
+  margin: 0.75rem 0 1.5rem;
+  color: rgba(255,255,255,0.84);
+  max-width: 44rem;
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+.instruction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.instruction-block {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.9rem;
+  padding: 1rem 1rem 0.9rem;
+}
+.instruction-block h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.7rem;
+  color: #9fdcff;
+}
+.instruction-block p,
+.instruction-block li {
+  color: rgba(255,255,255,0.86);
+  line-height: 1.65;
+  font-size: 0.94rem;
+}
+.instruction-block ol, .instruction-block ul { margin: 0; padding-left: 1.2rem; }
+.instruction-block li + li { margin-top: 0.35rem; }
+
+.ship-list {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.ship-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.ship-list li:last-child { border-bottom: 0; }
+.ship-list strong { color: #ffe37a; font-weight: 700; }
+
+.legend {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.hit-legend { background: rgba(255, 110, 110, 0.2); color: #ffb0b0; }
+.miss-legend { background: rgba(120, 200, 255, 0.18); color: #bfe8ff; }
+
+.instruction-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767.98px) {
+  .instruction-grid { grid-template-columns: 1fr; }
+  .instruction-card { padding: 1rem; }
 }

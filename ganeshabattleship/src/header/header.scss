@@ -1,17 +1,21 @@
-header {
-    display: flex;
-    margin-left: auto;
-    margin-right: auto;
-    justify-content: center;
+﻿.app-header {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.logo-link {
+  display: inline-flex;
+  text-decoration: none;
 }
 
 .logo {
-    background-image: url('/img/logo_battlefield.svg');
-    height: 5rem;
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    width: 17.5rem;
-    display: flex;
-    margin-top: 0.5rem;
+  background-image: url('/img/logo_battlefield.svg');
+  height: clamp(3.8rem, 8vw, 5.2rem);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  width: min(18.5rem, 86vw);
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
 }

@@ -1,53 +1,100 @@
-<div class="container text-center">
-    <h2 class="instruction">Place Your Ships</h2>
+﻿<div class="container-xl placement-page">
+  <div class="page-heading">
+    <p class="eyebrow">Prepare for battle</p>
+    <h2 class="page-title">Place Your Fleet</h2>
+    <p class="page-subtitle">Select an orientation, then click the grid to position each ship.</p>
+  </div>
 
-    <p>
-        @if (currentShipIndex
-        < ships.length) { <span>Current ship:</span>
-            {{ ships[currentShipIndex].name }} } @else { <span>All ships placed!</span> }
-    </p>
-
-    <div class="btn-group mb-3" role="group" aria-label="Ship orientation">
-
-        <!-- Horizontal -->
-        <input type="radio" class="btn-check" name="orientation" id="orientation-horizontal" [checked]="horizontal" (change)="horizontal = true">
-        <label class="btn btn-primary" for="orientation-horizontal">
-        <div class="ship-icon"></div>
-       
-  </label>
-
-        <!-- Vertical -->
-        <input type="radio" class="btn-check" name="orientation" id="orientation-vertical" [checked]="!horizontal" (change)="horizontal = false">
-        <label class="btn btn-primary" for="orientation-vertical">
-    <div class="ship-icon-vertical"></div>
-  </label>
-
-    </div>
-
-
-    <div class="grid-container d-inline-block">
-        @for (row of grid; track $index; let i = $index) {
-        <div class="d-flex">
-            @for (cell of row; track $index; let j = $index) {
-            <div class="cell" (click)="onCellClick(i, j)" [class.horizontal]="isShipHorizontal(i, j)">
-                <div class="inside-cell" [ngStyle]="{'--ship-size': getShipSizeAt(i, j)}" [ngClass]="{
-          'ship-start': isShipStart(i, j),
-        'ship-middle': isShipMiddle(i, j),
-        'ship-end': isShipEnd(i, j),
-        'horizontal': isShipHorizontal(i, j),
-        'vertical': isShipVertical(i, j)
-          }">
-                </div>
-            </div>
-            }
+  <div class="placement-layout">
+    <div class="placement-panel">
+      <div class="panel-card">
+        <div class="panel-card__header">
+          <span class="panel-card__label">Orientation</span>
         </div>
-        }
+        <div class="orientation-toggle" role="group" aria-label="Ship orientation">
+          <button type="button" class="orientation-btn" [class.active]="horizontal" (click)="horizontal = true">
+            <span class="orientation-icon orientation-icon--h" aria-hidden="true"></span>
+            <span>Horizontal</span>
+          </button>
+          <button type="button" class="orientation-btn" [class.active]="!horizontal" (click)="horizontal = false">
+            <span class="orientation-icon orientation-icon--v" aria-hidden="true"></span>
+            <span>Vertical</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card__header">
+          <span class="panel-card__label">Fleet</span>
+          <span class="panel-card__count">{{ currentShipIndex }}/{{ ships.length }}</span>
+        </div>
+        <ul class="fleet-list">
+          @for (ship of ships; track ship.name; let i = $index) {
+            <li class="fleet-list__item" [class.is-current]="i === currentShipIndex" [class.is-placed]="i < currentShipIndex">
+              <span class="fleet-list__marker">
+                @if (i < currentShipIndex) { <i class="bi bi-check2"></i> } @else { {{ i + 1 }} }
+              </span>
+              <span class="fleet-list__name">{{ ship.name }}</span>
+              <span class="fleet-list__size">{{ ship.size }} cells</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="placement-actions">
+        <button class="btn btn-primary btn-lg w-100" (click)="startGame()" [disabled]="!allPlaced">
+          <i class="bi bi-play-fill me-2"></i>Ready for battle
+        </button>
+        <button class="btn btn-outline-light w-100" (click)="resetGrid()">
+          <i class="bi bi-arrow-counterclockwise me-2"></i>Reset placement
+        </button>
+      </div>
     </div>
 
-    <p class="mt-1 text-white message">{{ message }}</p>
+    <div class="placement-board">
+      <div class="board-card">
+        <div class="board-card__top">
+          <div>
+            <p class="board-card__label">Your grid</p>
+            @if (currentShip) {
+              <p class="board-card__current">Placing: <strong>{{ currentShip.name }}</strong> <span class="size-pill">{{ currentShip.size }} cells</span></p>
+            } @else {
+              <p class="board-card__current is-ready"><i class="bi bi-check-circle-fill me-2"></i>Fleet complete</p>
+            }
+          </div>
+        </div>
 
-    <div>
-        <button class="btn btn-success" (click)="startGame()"><i class="bi bi-check me-2"></i>Ready</button>
-        <button class="btn btn-dark ms-2" (click)="resetGrid()">Reset</button>
+        <div class="grid-frame">
+          <div class="grid-container d-inline-block">
+            <div class="d-flex">
+              <div class="cell header-cell"></div>
+              @for (col of grid[0]; track $index; let j = $index) {
+                <div class="cell header-cell">{{ j + 1 }}</div>
+              }
+            </div>
+            @for (row of grid; track $index; let i = $index) {
+              <div class="d-flex">
+                <div class="cell header-cell">{{ i + 1 }}</div>
+                @for (cell of row; track $index; let j = $index) {
+                  <div class="cell cell--playable" (click)="onCellClick(i, j)">
+                    <div class="inside-cell" [ngStyle]="{'--ship-size': getShipSizeAt(i, j)}" [ngClass]="{
+                      'ship-start': isShipStart(i, j),
+                      'ship-middle': isShipMiddle(i, j),
+                      'ship-end': isShipEnd(i, j),
+                      'horizontal': isShipHorizontal(i, j),
+                      'vertical': isShipVertical(i, j)
+                    }"></div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <p class="placement-message" [class.is-error]="message.includes('Invalid')" [class.is-ready]="allPlaced">
+          {{ message || 'Tip: place ships so they do not touch or overlap.' }}
+        </p>
+      </div>
     </div>
+  </div>
 </div>

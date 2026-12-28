@@ -1,48 +1,71 @@
-.menu {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    max-width: 20rem;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 2rem;
-    width: 12rem;
+﻿.welcome-page {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+.welcome-hero {
+  text-align: center;
+  color: #fff;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 0.5rem;
+}
+
+.welcome-title {
+  font-size: clamp(2.6rem, 9vw, 4.8rem);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.welcome-subtitle {
+  margin: 1rem auto 0;
+  font-size: 1.02rem;
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 26rem;
+  line-height: 1.6;
 }
 
 .target {
-    background-image: url('/img/target_warship.svg');
-    height: 7.5rem;
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    width: 7.5rem;
-    display: flex;
-    margin-top: 2rem;
-    filter: blur(5px);
-    animation: focusTarget 3s infinite;
+  background-image: url('/img/target_warship.svg');
+  height: 8.5rem;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  width: 8.5rem;
+  margin: 2rem auto 1.75rem;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.25));
+  animation: floatTarget 4s ease-in-out infinite;
 }
 
-@keyframes focusTarget {
-    0% {
-        filter: blur(5px);
-        transform: scale(0.95);
-        opacity: 0.7;
-    }
-    50% {
-        filter: blur(0);
-        transform: scale(1);
-        opacity: 1;
-    }
-    100% {
-        filter: blur(5px);
-        transform: scale(0.95);
-        opacity: 0.7;
-    }
+@keyframes floatTarget {
+  0% { transform: translateY(0) scale(0.98); opacity: 0.9; }
+  50% { transform: translateY(-8px) scale(1); opacity: 1; }
+  100% { transform: translateY(0) scale(0.98); opacity: 0.9; }
 }
 
-.container-menu {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 16rem;
+  margin: 0 auto;
+}
+
+.welcome-btn {
+  width: 100%;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
 }

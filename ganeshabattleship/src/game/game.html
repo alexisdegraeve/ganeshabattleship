@@ -1,79 +1,68 @@
-<div class="container text-center my-3">
-    @if (!gameOver) {
-
-    <div class="more-info">
-        <div [innerHTML]="message"></div>
+﻿<div class="container-xl game-page">
+  @if (!gameOver) {
+    <div class="status-bar" [class.status-hit]="message.includes('Hit') || message.includes('sinks')" [class.status-miss]="message.includes('Miss')">
+      <span class="status-dot" [class.your-turn]="playerTurn" [class.enemy-turn]="!playerTurn"></span>
+      <span class="status-text">{{ message }}</span>
+      <span class="turn-badge" [class.your-turn]="playerTurn" [class.enemy-turn]="!playerTurn">
+        {{ playerTurn ? 'Your turn' : 'Computer...' }}
+      </span>
     </div>
 
-    <span class="game-info">Click on the grid to attack the computer's ships</span>
-    <div class="row">
-        <div class="col ">
-            <div class="container-grid">
-                <h4><span class="owner yellow"><i class="bi bi-star-fill"></i>Grid to play</span><span class="name yellow"><i class="bi bi-robot me-2"></i>Computer</span></h4>
-                <div>
-                    <app-grid [clickable]="!gameOver " [ships]="computerShips" [grid]="computerGrid " [hits]="computerHits " (cellClicked)="onCellClick($event.row, $event.col) "></app-grid>
-                    <div>
-                        <ul class="info">
-                            @for (ship of computerShips; track $index; let i = $index) {
-                            <li class="item">
-                                <div class="name">
-                                    <span>{{ ship.name }}</span>
-                                </div>
-                                <div class="hits">
-                                    {{ ship.hits }}/{{ ship.size }} @if (ship.sunk) { (Sunk!) }
-                                </div>
+    <p class="game-hint">Click a cell on the enemy grid to fire. Sink all 5 ships to win.</p>
 
-                            </li>
-                            }
-                        </ul>
-                    </div>
-                </div>
-
-            </div>
+    <div class="boards">
+      <div class="board-panel board-panel--enemy">
+        <div class="board-panel__header">
+          <span class="board-panel__title"><i class="bi bi-crosshair me-2"></i>Enemy waters</span>
+          <span class="board-panel__owner"><i class="bi bi-robot me-1"></i>Computer</span>
         </div>
-        <div class="col">
-            <div class="container-grid">
-                <h4><span class="owner">Your Grid</span><span class="name"><i class="bi bi-controller me-2"></i>Human</span></h4>
-                <div>
-                    <app-grid [clickable]="false" [ships]="playerShips" [grid]="playerGrid" [hits]="playerHits"></app-grid>
-                    <div>
-                        <ul class="info">
-                            @for (ship of playerShips; track $index; let i = $index) {
-                            <li class="item">
-                                <div class="name">
-                                    <span>{{ ship.name }}</span>
-                                </div>
-                                <div class="hits">
-                                    {{ ship.hits }}/{{ ship.size }} @if (ship.sunk) { (Sunk!) }
-                                </div>
-                            </li>
-                            }
-                        </ul>
-                    </div>
-                </div>
-            </div>
+        <app-grid [clickable]="playerTurn && !gameOver" [ships]="computerShips" [grid]="computerGrid" [hits]="computerHits" (cellClicked)="onCellClick($event.row, $event.col)"></app-grid>
+        <ul class="fleet-status">
+          @for (ship of computerShips; track ship.name) {
+            <li class="fleet-status__item" [class.sunk]="ship.sunk">
+              <span class="fleet-status__name">{{ ship.name }}</span>
+              <span class="fleet-status__hits">{{ ship.hits }}/{{ ship.size }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="board-panel board-panel--player">
+        <div class="board-panel__header">
+          <span class="board-panel__title"><i class="bi bi-shield-fill me-2"></i>Your fleet</span>
+          <span class="board-panel__owner"><i class="bi bi-person-fill me-1"></i>You</span>
         </div>
-
-
+        <app-grid [clickable]="false" [ships]="playerShips" [grid]="playerGrid" [hits]="playerHits" [revealShips]="true"></app-grid>
+        <ul class="fleet-status">
+          @for (ship of playerShips; track ship.name) {
+            <li class="fleet-status__item" [class.sunk]="ship.sunk">
+              <span class="fleet-status__name">{{ ship.name }}</span>
+              <span class="fleet-status__hits">{{ ship.hits }}/{{ ship.size }}</span>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
 
-    <button class="btn btn-danger mt-3 " (click)="restartGame() "><i class="bi bi-stop-fill me-2"></i>Stop</button> } @if (gameOver) { @if(computerWin) {
+    <div class="game-actions">
+      <button class="btn btn-outline-light btn-sm" (click)="quitGame()"><i class="bi bi-x-lg me-2"></i>Quit game</button>
+    </div>
+  } @else {
     <div class="end-game">
-        <h2>Well done!</h2>
-        <div class="end-container">
-            <div class="star"></div>
-            <div class="info-txt">You <span class="yellow">win</span>!</div>
-        </div>
-    </div>} @else {
-    <div class="end-game">
-        <h2>Sorry!</h2>
-        <div class="end-container">
-            <div class="plus"></div>
-            <div class="info-txt">You <span class="red">loose</span>!</div>
-        </div>
-
+      @if (playerWon) {
+        <p class="end-game__eyebrow">Mission accomplished</p>
+        <h2 class="end-game__title">Victory!</h2>
+        <div class="end-game__icon end-game__icon--win" aria-hidden="true"></div>
+        <p class="end-game__text">You sank the entire enemy fleet. Well done, Commander.</p>
+      } @else {
+        <p class="end-game__eyebrow">Mission failed</p>
+        <h2 class="end-game__title end-game__title--lose">Defeat</h2>
+        <div class="end-game__icon end-game__icon--lose" aria-hidden="true"></div>
+        <p class="end-game__text">Your fleet was sunk. Regroup and try again.</p>
+      }
+      <div class="end-game__actions">
+        <button class="btn btn-primary btn-lg" (click)="restartGame()"><i class="bi bi-arrow-repeat me-2"></i>Play again</button>
+      </div>
     </div>
-    }
-    <!-- GAME OVER BLOCK -->
-    <button class="btn btn-lg btn-dark mt-auto " (click)="restartGame() "><i class="bi bi-play-fill me-2"></i>Restart</button> }
+  }
 </div>

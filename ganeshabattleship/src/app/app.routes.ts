@@ -10,5 +10,5 @@ export const routes: Routes = [
   { path: 'instruction', component: InstructionComponent },
   { path: 'ship-placement', component: ShipPlacementComponent },
   { path: 'game', component: GameComponent },
-  { path: '**', redirectTo: 'home' } // fallback pour les routes inconnues
+  { path: '**', redirectTo: 'welcome' } // fallback pour les routes inconnues
 ];

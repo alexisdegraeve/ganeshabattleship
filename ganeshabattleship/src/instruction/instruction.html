@@ -1,47 +1,50 @@
-<section class="game-instructions">
-    <h1>How to Play</h1>
-
-    <p>
-        Welcome! Your mission is to locate and sink all enemy ships before they destroy yours.
+﻿<div class="container-xl instruction-page">
+  <div class="instruction-card">
+    <p class="eyebrow">Game guide</p>
+    <h1 class="instruction-title">How to Play Battleship</h1>
+    <p class="instruction-lead">
+      Your mission is to locate and sink the enemy fleet before your own ships are destroyed.
     </p>
 
-    <h2>🎯 Objective</h2>
-    <p>
-        Sink all of the opponent’s ships by correctly guessing their positions on the grid.
-    </p>
+    <div class="instruction-grid">
+      <section class="instruction-block">
+        <h2><i class="bi bi-bullseye me-2"></i>Objective</h2>
+        <p>Sink all 5 enemy ships by guessing their positions on the 10x10 grid.</p>
+      </section>
 
-    <h2>🛳️ Ships</h2>
-    <ul>
-        <li>Aircraft Carrier (5 cells)</li>
-        <li>Battleship (4 cells)</li>
-        <li>Cruiser (3 cells)</li>
-        <li>Submarine (3 cells)</li>
-        <li>Destroyer (2 cells)</li>
-    </ul>
+      <section class="instruction-block">
+        <h2><i class="bi bi-rocket-takeoff me-2"></i>Your fleet</h2>
+        <ul class="ship-list">
+          <li><span>Aircraft Carrier</span><strong>5 cells</strong></li>
+          <li><span>Battleship</span><strong>4 cells</strong></li>
+          <li><span>Cruiser</span><strong>3 cells</strong></li>
+          <li><span>Submarine</span><strong>3 cells</strong></li>
+          <li><span>Destroyer</span><strong>2 cells</strong></li>
+        </ul>
+      </section>
 
-    <h2>🕹️ Gameplay</h2>
-    <ol>
-        <li>Place your ships on your grid.</li>
-        <li>The computer will secretly place its ships.</li>
-        <li>Take turns firing at the enemy grid by clicking a cell.</li>
-        <li>A hit is marked when a ship occupies the targeted cell.</li>
-        <li>A miss is marked when the cell is empty.</li>
-    </ol>
+      <section class="instruction-block">
+        <h2><i class="bi bi-controller me-2"></i>How a turn works</h2>
+        <ol>
+          <li>Place your ships on your grid (horizontal or vertical).</li>
+          <li>The computer places its fleet secretly.</li>
+          <li>Click a cell on the enemy grid to fire.</li>
+          <li><span class="legend hit-legend">Hit</span> means a ship occupies that cell.</li>
+          <li><span class="legend miss-legend">Miss</span> means the shot landed in water.</li>
+        </ol>
+      </section>
 
-    <h2>💥 Hits & Sinking Ships</h2>
-    <p>
-        Each successful hit damages a ship. When all cells of a ship are hit, the ship is sunk.
-    </p>
+      <section class="instruction-block">
+        <h2><i class="bi bi-trophy me-2"></i>Win & lose</h2>
+        <p>A ship is sunk when all of its cells are hit. You win by sinking every enemy ship. You lose if the computer sinks yours first.</p>
+      </section>
+    </div>
 
-    <h2>🏆 Winning & Losing</h2>
-    <ul>
-        <li><strong>You win</strong> when all enemy ships are sunk.</li>
-        <li><strong>You lose</strong> when all your ships are sunk.</li>
-    </ul>
-
-    <p class="good-luck">
-        Good luck, Commander! 🚢
-    </p>
-
-    <button class="btn btn-primary mt-3 " [routerLink]="'/ship-placement'">New</button>
-</section>
+    <div class="instruction-actions">
+      <button class="btn btn-primary btn-lg" [routerLink]="'/ship-placement'">
+        <i class="bi bi-play-fill me-2"></i>Start playing
+      </button>
+      <button class="btn btn-outline-light" [routerLink]="'/welcome'">Back</button>
+    </div>
+  </div>
+</div>

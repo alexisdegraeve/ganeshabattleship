@@ -1,10 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { GridComponent } from "../grid/grid";
 import { Cell, GameService } from '../services/game';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Ship, ShipStatus } from '../models/batteship';
-
 
 @Component({
   selector: 'app-game',
@@ -13,65 +12,44 @@ import { Ship, ShipStatus } from '../models/batteship';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game.scss',
 })
-export class GameComponent {
+export class GameComponent implements OnDestroy {
 
   playerGrid: Cell[][] = [];
   computerGrid: Cell[][] = [];
-  playerHits: boolean[][] = [];    // grille pour marquer hits/misses joueur
-  computerHits: boolean[][] = [];  // grille pour marquer hits/misses ordinateur
-  computerHitsQueue: { row: number, col: number }[] = []; // cases à viser
-  lastHit: { row: number, col: number } | null = null;
+  playerHits: boolean[][] = [];
+  computerHits: boolean[][] = [];
+  computerHitsQueue: { row: number, col: number }[] = [];
   playerShips: ShipStatus[] = [];
   computerShips: ShipStatus[] = [];
-  computerWin = false;
+  playerWon = false;
 
   playerTurn = true;
   gameOver = false;
   message = '';
+  private destroyed = false;
+  private computerTurnTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private gameService: GameService, private router: Router) { }
 
-  ngOnInit(): void {
-    this.playerShips = [
-      { name: 'Aircraft Carrier', size: 5, hits: 0, sunk: false },
-      { name: 'Battleship', size: 4, hits: 0, sunk: false },
-      { name: 'Cruiser', size: 3, hits: 0, sunk: false },
-      { name: 'Submarine', size: 3, hits: 0, sunk: false },
-      { name: 'Destroyer', size: 2, hits: 0, sunk: false }
-    ];
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    if (this.computerTurnTimer) clearTimeout(this.computerTurnTimer);
+  }
 
-    //this.computerShips = JSON.parse(JSON.stringify(this.playerShips));
-    //Récupère la grille
+  ngOnInit(): void {
     const state = history.state;
 
-    if (!state.playerGrid) {
-      // Si le joueur n'a pas placé ses navires → retour obligatoire
+    if (!state?.playerGrid || !state?.playerShips) {
       this.router.navigate(['/ship-placement']);
       return;
     }
 
-    // Génère les grilles
     this.playerGrid = state.playerGrid;
-      this.playerShips = state.playerShips.map((ship: Ship) => ({
-    ...ship,
-    hits: 0,
-    sunk: false
-  }));
-      // this.playerShips.forEach(ship => {
-      //   ship.positions = [];
-      //   for (let row = 0; row < this.playerGrid.length; row++) {
-      //     for (let col = 0; col < this.playerGrid[row].length; col++) {
-      //       // Si la cellule correspond à ce navire (1 = navire)
-      //       if (this.playerGrid[row][col] === 1) {
-      //         // Tu peux associer par ordre : le premier navire trouvé = Carrier, etc.
-      //         if (ship.positions!.length < ship.size) {
-      //           ship.positions!.push({ row, col });
-      //         }
-      //       }
-      //     }
-      //   }
-      // });
-
+    this.playerShips = state.playerShips.map((ship: Ship) => ({
+      ...ship,
+      hits: 0,
+      sunk: false
+    }));
 
     const computerSetup = this.gameService.generateComputerGrid();
     this.computerGrid = computerSetup.grid;
@@ -80,129 +58,147 @@ export class GameComponent {
       size: ship.size,
       hits: 0,
       sunk: false,
-      positions: ship.positions
+      positions: ship.positions,
+      horizontal: ship.horizontal
     }));
 
-
-    // Initialiser les grilles de hits/misses
-    this.playerHits = this.playerGrid.map(row => row.map(_ => false));
-    this.computerHits = this.computerGrid.map(row => row.map(_ => false));
+    this.playerHits = this.playerGrid.map(row => row.map(() => false));
+    this.computerHits = this.computerGrid.map(row => row.map(() => false));
+    this.message = 'Your turn — fire on the enemy grid!';
   }
 
-
-
   onCellClick(row: number, col: number) {
-    if (this.gameOver) return;
-    if (!this.playerTurn) return;
-
-    // Vérifie si déjà cliqué
+    if (this.gameOver || !this.playerTurn) return;
     if (this.computerHits[row][col]) return;
 
-    // Marque le hit ou miss
     this.computerHits[row][col] = true;
+    const coord = `${row + 1}, ${col + 1}`;
 
     if (this.computerGrid[row][col] === 1) {
-      this.message = 'Hit!';
-      this.computerGrid[row][col] = 2; // 2 = touché
-
+      this.computerGrid[row][col] = 2;
       const ship = this.gameService.findShipByPosition(this.computerShips, row, col);
       if (ship) {
         ship.hits++;
-        if (ship.hits >= ship.size) ship.sunk = true;
+        if (ship.hits >= ship.size) {
+          ship.sunk = true;
+          this.message = `Hit at (${coord}) — You sank the enemy ${ship.name}!`;
+        } else {
+          this.message = `Hit at (${coord})!`;
+        }
+      } else {
+        this.message = `Hit at (${coord})!`;
       }
     } else {
-      this.message = 'Miss!';
+      this.message = `Miss at (${coord}).`;
     }
 
-
-
-    // Vérifie si tous les navires sont coulés
-
     if (this.checkWin(this.computerGrid)) {
-      this.computerWin = false;
-      // this.message = '<i class="bi bi-trophy-fill me-2"></i> You win!';
+      this.playerWon = true;
       this.gameOver = true;
       return;
     }
 
     this.playerTurn = false;
-    this.computerTurn();
-
-    // Tour de l'ordinateur après un petit délai
-    //setTimeout(() => { this.computerTurn(); }, 500);
+    this.computerTurnTimer = setTimeout(() => this.computerTurn(), 450);
   }
 
+  computerTurn() {
+    if (this.gameOver || this.destroyed) return;
 
-computerTurn() {
-  if (this.gameOver) return;
+    let row = -1;
+    let col = -1;
 
-  let row: number;
-  let col: number;
-
-  // Si on a une case à viser (hits voisins), on prend la première
-  if (this.computerHitsQueue.length > 0) {
-    const next = this.computerHitsQueue.shift()!;
-    row = next.row;
-    col = next.col;
-  } else {
-    // Tir aléatoire
-    do {
-      row = Math.floor(Math.random() * this.playerGrid.length);
-      col = Math.floor(Math.random() * this.playerGrid[0].length);
-    } while (this.playerHits[row][col]);
-  }
-
-  this.playerHits[row][col] = true;
-
-  if (this.playerGrid[row][col] === 1) {
-    this.message = `Computer hits at (${row}, ${col})!`;
-    this.playerGrid[row][col] = 2;
-
-    const ship = this.gameService.findShipByPosition(this.playerShips, row, col);
-    if (ship) {
-      ship.hits++;
-      if (ship.hits >= ship.size) ship.sunk = true;
+    // Pick next valid target from queue (skip already-hit cells)
+    while (this.computerHitsQueue.length > 0) {
+      const next = this.computerHitsQueue.shift()!;
+      if (!this.playerHits[next.row][next.col]) {
+        row = next.row;
+        col = next.col;
+        break;
+      }
     }
 
-    // Ajoute les cases adjacentes à viser si elles ne sont pas déjà touchées
+    // Fallback random shot
+    if (row === -1) {
+      const candidates: { row: number; col: number }[] = [];
+      for (let r = 0; r < this.playerGrid.length; r++) {
+        for (let c = 0; c < this.playerGrid[r].length; c++) {
+          if (!this.playerHits[r][c]) candidates.push({ row: r, col: c });
+        }
+      }
+      if (candidates.length === 0) return;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      row = pick.row;
+      col = pick.col;
+    }
+
+    this.playerHits[row][col] = true;
+    const coord = `${row + 1}, ${col + 1}`;
+
+    if (this.playerGrid[row][col] === 1) {
+      this.playerGrid[row][col] = 2;
+      const ship = this.gameService.findShipByPosition(this.playerShips, row, col);
+
+      if (ship) {
+        ship.hits++;
+        if (ship.hits >= ship.size) {
+          ship.sunk = true;
+          this.computerHitsQueue = []; // reset hunt when a ship is sunk
+          this.message = `Computer hits (${coord}) and sinks your ${ship.name}!`;
+        } else {
+          this.message = `Computer hits at (${coord})!`;
+          this.enqueueAdjacent(row, col);
+        }
+      } else {
+        this.message = `Computer hits at (${coord})!`;
+        this.enqueueAdjacent(row, col);
+      }
+    } else {
+      this.message = `Computer misses at (${coord}).`;
+    }
+
+    // trigger change detection-friendly updates
+    this.playerGrid = this.playerGrid.map(r => [...r]);
+    this.playerHits = this.playerHits.map(r => [...r]);
+
+    if (this.checkWin(this.playerGrid)) {
+      this.playerWon = false;
+      this.gameOver = true;
+      return;
+    }
+
+    this.playerTurn = true;
+  }
+
+  private enqueueAdjacent(row: number, col: number) {
     const directions = [
-      { r: row-1, c: col }, { r: row+1, c: col },
-      { r: row, c: col-1 }, { r: row, c: col+1 }
+      { row: row - 1, col },
+      { row: row + 1, col },
+      { row, col: col - 1 },
+      { row, col: col + 1 }
     ];
 
-    directions.forEach(d => {
-      if (d.r >= 0 && d.r < this.playerGrid.length &&
-          d.c >= 0 && d.c < this.playerGrid[0].length &&
-          !this.playerHits[d.r][d.c]) {
-        this.computerHitsQueue.push({ row: d.r, col: d.c });
+    for (const d of directions) {
+      if (
+        d.row >= 0 && d.row < this.playerGrid.length &&
+        d.col >= 0 && d.col < this.playerGrid[0].length &&
+        !this.playerHits[d.row][d.col] &&
+        !this.computerHitsQueue.some(q => q.row === d.row && q.col === d.col)
+      ) {
+        this.computerHitsQueue.push(d);
       }
-    });
-
-  } else {
-    this.message = `Computer misses at (${row+1}, ${col+1}).`;
+    }
   }
 
-  this.playerGrid = this.playerGrid.map(r => [...r]);
-  this.playerHits = this.playerHits.map(r => [...r]);
-
-  if (this.checkWin(this.playerGrid)) {
-    this.computerWin = true;
-    // this.message = '<i class="bi bi-emoji-frown-fill me-2"></i> You loose!';
-    this.gameOver = true;
-    return;
-  }
-
-  this.playerTurn = true;
-}
   checkWin(grid: Cell[][]): boolean {
     return !grid.some(row => row.some(cell => cell === 1));
   }
 
   restartGame() {
-    //this.ngOnInit();
-      this.router.navigate(['/welcome']);
-    // this.playerTurn = true;
-    // this.gameOver = false;
-    // this.message = '';
+    this.router.navigate(['/ship-placement']);
+  }
+
+  quitGame() {
+    this.router.navigate(['/welcome']);
   }
 }

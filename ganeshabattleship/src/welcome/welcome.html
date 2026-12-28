@@ -1,9 +1,18 @@
-<div class="container-menu">
-    <div class="target ">
+﻿<div class="welcome-page">
+  <div class="welcome-hero">
+    <p class="eyebrow">Naval strategy game</p>
+    <h1 class="welcome-title">Battleship</h1>
+    <p class="welcome-subtitle">Deploy your fleet, hunt the enemy, and rule the seas.</p>
 
+    <div class="target" aria-hidden="true"></div>
+
+    <div class="welcome-actions">
+      <button class="btn btn-primary btn-lg welcome-btn" [routerLink]="'/ship-placement'">
+        <i class="bi bi-play-fill me-2"></i>Play
+      </button>
+      <button class="btn btn-outline-light welcome-btn" [routerLink]="'/instruction'">
+        <i class="bi bi-question-circle me-2"></i>How to play
+      </button>
     </div>
-    <div class="menu ">
-        <button class="btn btn-primary mt-3 " [routerLink]=" '/ship-placement' "><i class="bi bi-play-fill me-2"></i>Play</button>
-        <button class="btn btn-primary mt-3 " [routerLink]=" '/instruction' ">Help</button>
-    </div>
+  </div>
 </div>

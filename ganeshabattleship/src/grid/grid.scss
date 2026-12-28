@@ -1,101 +1,148 @@
-.header-cell {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: default;
-    user-select: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+﻿:host {
+  display: block;
 }
 
 .full-grid {
-    display: flex;
-    flex-direction: column;
-}
-
-.cell {
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-    border: 1px solid #fff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.inside-cell {
-    width: 30px;
-    height: 30px;
-    position: relative;
-    overflow: hidden;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .grid-container {
-    display: inline-flex;
-    flex-direction: column;
-    margin-left: auto;
-    margin-right: auto;
+  --cell: 30px;
+  display: inline-flex;
+  flex-direction: column;
+  margin: 0 auto;
+  user-select: none;
 }
 
-.disabled {
-    pointer-events: none;
-    opacity: 0.5;
+.grid-row {
+  display: flex;
 }
 
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  background: rgba(4, 45, 70, 0.18);
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+}
+
+.header-cell {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(0.58rem, 1.6vw, 0.75rem);
+  font-weight: 600;
+  cursor: default;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.cell--playable {
+  cursor: crosshair;
+}
+.cell--playable:hover {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.cell--shot,
+.cell--disabled {
+  cursor: default;
+}
+
+.inside-cell {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ship segments */
 .ship-start,
 .ship-middle,
 .ship-end {
-    background-image: url('/img/icon_ship.svg');
-    background-repeat: no-repeat;
-    border: 1px solid red;
+  background-image: url('/img/icon_ship.svg');
+  background-repeat: no-repeat;
 }
 
 .ship-start.horizontal,
 .ship-middle.horizontal,
 .ship-end.horizontal {
-    background-size: calc(var(--ship-size) * 100%) 100%;
+  background-size: calc(var(--ship-size) * 100%) 100%;
 }
-
-.ship-start.horizontal {
-    background-position: 0% center;
-}
-
-.ship-middle.horizontal {
-    background-position: calc(100% / (var(--ship-size) - 1)) center;
-}
-
-.ship-end.horizontal {
-    background-position: 100% center;
-}
+.ship-start.horizontal { background-position: 0% center; }
+.ship-middle.horizontal { background-position: calc(100% / (var(--ship-size) - 1)) center; }
+.ship-end.horizontal { background-position: 100% center; }
 
 .ship-start.vertical,
 .ship-middle.vertical,
 .ship-end.vertical {
-    background-size: calc(var(--ship-size) * 100%) 100%;
-    transform: rotate(90deg);
+  background-size: calc(var(--ship-size) * 100%) 100%;
+  transform: rotate(90deg);
+}
+.ship-start.vertical { background-position: 0% center; }
+.ship-middle.vertical { background-position: calc(100% / (var(--ship-size) - 1)) center; }
+.ship-end.vertical { background-position: 100% center; }
+
+/* Player's own ship (not hit) */
+.ship-own {
+  background-color: rgba(90, 190, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(140, 220, 255, 0.55);
+  filter: saturate(0.4) brightness(1.15);
 }
 
-.ship-start.vertical {
-    background-position: 0% center;
+/* Hit on a ship */
+.ship-hit {
+  background-color: rgba(200, 45, 45, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 100, 100, 0.9);
+}
+.ship-hit::before {
+  content: '';
+  position: absolute;
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  background: rgba(255, 245, 120, 0.95);
+  box-shadow: 0 0 0 2px rgba(255, 90, 90, 0.65);
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
-.ship-middle.vertical {
-    background-position: calc(100% / (var(--ship-size) - 1)) center;
+/* Sunk ship */
+.ship-sunk {
+  background-color: rgba(140, 20, 20, 0.45);
+  filter: saturate(0.7) brightness(0.9);
 }
 
-.ship-end.vertical {
-    background-position: 100% center;
-}
-
-// .ship-middle {
-//     background: red;
-// }
+/* Miss marker */
 .hit {
-    width: 1rem;
-    height: 1rem;
-    inset: 0;
-    border-radius: 50%;
-    background-color: rgba(0, 0, 255, 0.25);
+  width: 100%;
+  height: 100%;
+}
+.hit::after {
+  content: '';
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(185, 235, 255, 0.95);
+  box-shadow: 0 0 0 3px rgba(185, 235, 255, 0.18);
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .grid-container { --cell: 26px; }
+}
+@media (max-width: 380px) {
+  .grid-container { --cell: 24px; }
 }
